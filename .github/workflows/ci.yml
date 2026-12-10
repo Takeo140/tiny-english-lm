@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Generation smoke test
+        run: python3 generate.py --prompt "The music" --length 50 --seed 1
+      - name: Fine-tuning smoke test
+        run: |
+          printf 'Hello world. This is a test of fine tuning.\n' > /tmp/ci-test.txt
+          python3 train.py --data /tmp/ci-test.txt --init weights.npz --out /tmp/ci-weights.npz --epochs 2
+      - name: Generation from fine-tuned weights
+        run: python3 generate.py --weights /tmp/ci-weights.npz --prompt "Hello" --length 30 --seed 1
