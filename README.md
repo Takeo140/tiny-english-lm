@@ -41,7 +41,7 @@ Publish a small seed model that anyone can extend, fine-tune, and scale up.
 
 Project Gutenberg headers and license footers were removed, smart quotes and dashes were normalized to ASCII, and illustration placeholders were stripped. All five works are in the public domain.
 
-Training: 1,400 steps of batch 32 × sequence length 64 on CPU (Adam, learning rate 0.003 cosine-decayed to 0.0005, gradient clipping at 5.0). Loss went from 4.39 at the first step (2.75 averaged over the first 50 steps) to 1.33 averaged over the final 50 steps. Note that this loss is not directly comparable to the seed model's 0.99, which was measured on its much smaller, heavily repeated script corpus.
+Training: 1,400 steps of batch 32 × sequence length 64 on CPU (Adam, learning rate 0.003 cosine-decayed to 0.0005, gradient clipping at 5.0). Loss went from 4.39 at the first step (2.75 averaged over the first 50 steps) to 1.33 averaged over the final 50 steps. The v2.1.0 weights received 200 further fine-tuning epochs on the same corpus, bringing the training loss to about 1.19. Note that this loss is not directly comparable to the seed model's 0.99, which was measured on its much smaller, heavily repeated script corpus.
 
 ## Generation examples (v2, temperature 0.7, seed 1)
 
