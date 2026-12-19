@@ -1,0 +1,11 @@
+# Optional GPU path (train.py / generate.py --device auto|cuda,
+# benchmark.py, tests/test_device.py). The original numpy CPU path
+# needs only numpy.
+#
+# For NVIDIA CUDA support, install the PyTorch build matching your
+# CUDA driver from https://pytorch.org/get-started/locally/ -- e.g.
+# the default Linux pip wheel already bundles CUDA:
+#   pip install torch
+# A CPU-only wheel also works for the torch CPU path and the tests.
+numpy
+torch>=2.0

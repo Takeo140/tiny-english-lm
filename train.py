@@ -9,6 +9,11 @@ Make the model bigger:
 Fine-tune existing weights on new text (vocabulary grows automatically):
     python3 train.py --data mytext.txt --init weights.npz --out weights2.npz
 
+GPU (single NVIDIA GPU, PyTorch/CUDA, FP32): --device auto uses CUDA
+when present and falls back to the original numpy CPU path otherwise;
+--device cuda requires CUDA; --device cpu forces the numpy path.
+    python3 train.py --data mytext.txt --init weights-v2.npz --device auto
+
 Author: Takeo Yamamoto (GitHub: Takeo140)
 License: Apache-2.0
 """
@@ -17,6 +22,14 @@ import argparse
 import numpy as np
 
 from model import TinyGRULM
+
+
+def _cuda_available():
+    try:
+        from device import cuda_available
+    except ImportError:
+        return False
+    return cuda_available()
 
 
 def forward_backward(model, xs, ys):
@@ -100,6 +113,9 @@ def main():
     ap.add_argument("--embed", type=int, default=64, help="embedding dim (from scratch only)")
     ap.add_argument("--hidden", type=int, default=128, help="hidden dim (from scratch only)")
     ap.add_argument("--layers", type=int, default=1, help="GRU layers (from scratch only)")
+    ap.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto",
+                    help="auto: CUDA if present, else numpy CPU; "
+                         "cpu: original numpy path; cuda: require NVIDIA GPU")
     args = ap.parse_args()
 
     text = open(args.data, encoding="utf-8").read()
@@ -115,6 +131,17 @@ def main():
         model = TinyGRULM(vocab, config)
     print(f"data={args.data} chars={len(text)} vocab={model.vocab_size} "
           f"config={model.config} params={model.param_count()}")
+    if args.device == "cuda" or (args.device == "auto" and _cuda_available()):
+        # PyTorch path (single GPU, FP32). Imported lazily so the numpy
+        # CPU path never requires PyTorch.
+        from device import select_device
+        from train_torch import train_torch
+        trained = train_torch(model, text, select_device(args.device),
+                              epochs=args.epochs, lr=args.lr,
+                              seq_len=args.seq_len, batch=args.batch)
+        trained.save(args.out)
+        print(f"saved {args.out}")
+        return
     data = np.array([model.stoi[c] for c in text], dtype=np.int64)
     if len(data) <= args.seq_len + 1:  # tiny data: repeat so batches can be drawn
         reps = (args.seq_len + 2) // max(len(data), 1) + 1
