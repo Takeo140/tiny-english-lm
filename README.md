@@ -206,3 +206,8 @@ Each step can be done independently. Partial contributions — adding data only,
   - GRU update: `z = sigmoid(x·Wz + h·Uz + bz)`, `r = sigmoid(x·Wr + h·Ur + br)`, `n = tanh(x·Wn + (r∘h)·Un + bn)`, `h' = (1−z)∘n + z∘h`
 
 Contributions, forks, and derivative models are welcome under Apache-2.0.
+
+## Proof
+Machine-checked invariants of the arithmetic core are in [proof/](proof/README.md). Learning and accuracy are measured, not proved.
+
+
